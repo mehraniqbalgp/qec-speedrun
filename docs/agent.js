@@ -502,6 +502,9 @@
       const name = el.name;
       if (!name) return;
       const t = (el.type || "").toLowerCase();
+      // Like a real browser: never send buttons. ASP.NET treats a posted button as a click,
+      // so copying "Submit Proforma" into a dropdown postback would submit the form.
+      if (/^(submit|button|image|reset|file)$/.test(t) || el.disabled) return;
       if (t === "radio" || t === "checkbox") { if (el.checked) body.append(name, el.value); }
       else body.set(name, el.value == null ? "" : el.value);
     });
