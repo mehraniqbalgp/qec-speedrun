@@ -115,16 +115,26 @@
     }
   }
 
+  // "F-26-Digital Forensics Lab-330" -> "Digital Forensics Lab"; other formats pass through.
+  const courseName = (s) => s.replace(/^[A-Z]+-\d+-/, "").replace(/-\d+$/, "");
+
   async function scan() {
-    async function opts(path, selId) {
+    const sub = {}; // second line per item: a teacher's courses, a course's code
+    async function opts(path, selId, teacher) {
       const doc = await getDoc(O + path);
       const s = doc.getElementById(selId);
-      return s ? Array.prototype.map.call(s.options, (o) => o.text.trim()).filter((t) => t && !/^-*\s*select/i.test(t)) : [];
+      if (!s) return [];
+      return Array.prototype.filter.call(s.options, (o) => o.text.trim() && !/^-*\s*select/i.test(o.text.trim())).map((o) => {
+        const t = o.text.trim();
+        sub[t] = teacher ? (sub[t] ? sub[t] + ", " : "") + courseName(o.value) : o.value;
+        return t;
+      });
     }
     return {
       courses: await opts("/QEC/p1.aspx", "ctl00_ContentPlaceHolder2_cmb_courses"),
-      teachers: await opts("/QEC/p10.aspx", "ctl00_ContentPlaceHolder2_ddlTeacher"),
+      teachers: await opts("/QEC/p10.aspx", "ctl00_ContentPlaceHolder2_ddlTeacher", true),
       subjects: await opts("/QEC/p10a_learning_online_form.aspx", "ctl00_ContentPlaceHolder1_cmb_courses"),
+      sub: sub,
     };
   }
 
@@ -184,7 +194,7 @@
   --ink: oklch(21% 0.025 170); --ink-2: oklch(31% 0.02 170); --muted: oklch(49% 0.024 165); --rule: oklch(86.5% 0.022 140);
   --accent: oklch(50% 0.13 160); --deep: oklch(42% 0.11 162); --soft: oklch(90% 0.07 160); --on: oklch(99% 0.006 160); --focus: oklch(45% 0.14 160);
   --note: oklch(96.5% 0.035 88); --note-ink: oklch(40% 0.06 75); --note-rule: oklch(86% 0.06 85);
-  position: fixed; top: 12px; right: 12px; z-index: 2147483647; width: 360px;
+  position: fixed; top: 12px; right: 12px; z-index: 2147483647; width: min(440px, calc(100vw - 24px));
   max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px);
   display: flex; flex-direction: column; background: var(--paper); color: var(--ink);
   border: 1px solid var(--rule); border-radius: 16px;
@@ -192,7 +202,7 @@
   font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; text-align: left;
 }
 @media (max-width: 560px) {
-  .card { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 86vh; max-height: 86dvh; }
+  .card { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 92vh; max-height: 92dvh; }
 }
 .head { padding: 14px 16px 12px; border-bottom: 1px solid var(--rule); }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -223,11 +233,16 @@ h3 { margin: 20px 0 4px; font-size: 15px; font-weight: 600; }
 .seg button { flex: 1; min-height: 38px; border: 0; border-radius: 9px; background: transparent; color: var(--ink-2); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
 .seg button[aria-selected="true"] { background: var(--white); color: var(--ink); box-shadow: 0 1px 2px oklch(30% 0.03 165 / 0.15); }
 .list { border: 1px solid var(--rule); border-radius: 10px; background: var(--white); }
-.item { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; border-bottom: 1px solid var(--rule); }
+.legend { margin: -6px 0 12px; font-size: 13px; color: var(--muted); }
+.item { padding: 12px; border-bottom: 1px solid var(--rule); }
 .item:last-child { border-bottom: 0; }
-.item span { flex: 1; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-select { min-height: 36px; padding: 0 8px; border: 1px solid var(--rule); border-radius: 8px; background: var(--white); color: var(--ink); font: inherit; font-size: 14px; }
-select.set { border-color: var(--accent); background: var(--soft); }
+.item .nm { font-size: 15px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.item small { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.grades { display: grid; grid-template-columns: 1.7fr repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+.grades button { min-height: 40px; padding: 0 4px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); color: var(--ink-2); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.grades button:hover { border-color: var(--accent); }
+.grades button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--on); }
+.grades button:first-child[aria-pressed="true"] { background: var(--soft); color: var(--deep); }
 .empty { padding: 16px 12px; font-size: 14px; color: var(--muted); }
 .link { display: inline-block; margin-top: 10px; padding: 4px 0; border: 0; background: none; color: var(--deep); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .sum { margin: 4px 0 8px; border: 1px solid var(--rule); border-radius: 10px; background: var(--white); }
@@ -257,7 +272,7 @@ select.set { border-color: var(--accent); background: var(--soft); }
 .btn.primary:hover { background: var(--deep); }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 .foot a { align-self: center; font-size: 13px; color: var(--muted); }
-button:focus-visible, select:focus-visible, a:focus-visible, .row:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+button:focus-visible, a:focus-visible, .row:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .bar i, .btn { transition: none; } }
 `;
 
@@ -335,6 +350,7 @@ button:focus-visible, select:focus-visible, a:focus-visible, .row:has(input:focu
     const out = [
       h("h2", { text: "Different grade for anyone?" }),
       h("p", { class: "sub", text: "Optional. Everyone else gets " + cfg.rating + ", " + ratingName(cfg.rating).toLowerCase() + "." }),
+      h("p", { class: "legend", text: QEC.RATINGS.map((r) => r.letter + " " + r.name.toLowerCase()).join(", ") }),
       h("div", { class: "seg", role: "tablist" }, types.map((t) => h("button", {
         type: "button", role: "tab", "aria-selected": String(t.list === tab),
         text: t.tab + (scanned ? " " + uniq(scanned[t.list]).length : ""),
@@ -345,17 +361,24 @@ button:focus-visible, select:focus-visible, a:focus-visible, .row:has(input:focu
       out.push(h("div", { class: "list" }, h("div", { class: "empty", text: scanning ? "Reading your forms..." : "Could not read your forms. Tap Rescan." })));
     } else {
       const items = uniq(scanned[tab]);
+      const teacher = tab === "teachers";
       out.push(h("div", { class: "list" }, items.length ? items.map((name) => {
-        const sel = h("select", {
-          "aria-label": "Grade for " + name, class: cfg.itemRatings[name] ? "set" : "",
-          onchange: (e) => {
-            if (e.target.value) cfg.itemRatings[name] = e.target.value; else delete cfg.itemRatings[name];
-            e.target.className = e.target.value ? "set" : "";
+        const sub = scanned.sub && scanned.sub[name];
+        const grade = (letter, label, title) => h("button", {
+          type: "button", text: label, title: title, "aria-pressed": String((cfg.itemRatings[name] || "") === letter),
+          onclick: (e) => {
+            if (letter) cfg.itemRatings[name] = letter; else delete cfg.itemRatings[name];
             saveCfg();
+            // Update in place: a full render would scroll the list back to the top.
+            e.currentTarget.parentNode.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget)));
           },
-        }, h("option", { value: "", text: "Default" }), QEC.RATINGS.map((r) => h("option", { value: r.letter, text: r.letter + ", " + r.name })));
-        sel.value = cfg.itemRatings[name] || "";
-        return h("div", { class: "item" }, h("span", { text: name, title: name }), sel);
+        });
+        return h("div", { class: "item" },
+          h("div", { class: "nm", text: teacher ? name : courseName(name) }),
+          sub ? h("small", { text: sub }) : null,
+          h("div", { class: "grades", role: "group", "aria-label": "Grade for " + name },
+            grade("", "Default", "Same as everyone else (" + cfg.rating + ")"),
+            QEC.RATINGS.map((r) => grade(r.letter, r.letter, r.name))));
       }) : h("div", { class: "empty", text: "Nothing left to fill here." })));
     }
     out.push(h("button", { class: "link", type: "button", text: "Rescan", onclick: doScan }));
