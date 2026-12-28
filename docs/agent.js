@@ -505,6 +505,9 @@
       // Like a real browser: never send buttons. ASP.NET treats a posted button as a click,
       // so copying "Submit Proforma" into a dropdown postback would submit the form.
       if (/^(submit|button|image|reset|file)$/.test(t) || el.disabled) return;
+      // An empty select (ddlCourse before a teacher is picked) is not sent by browsers;
+      // posting it as "" fails ASP.NET event validation and lands on Error.aspx.
+      if (el.tagName === "SELECT" && el.selectedIndex < 0) return;
       if (t === "radio" || t === "checkbox") { if (el.checked) body.append(name, el.value); }
       else body.set(name, el.value == null ? "" : el.value);
     });
