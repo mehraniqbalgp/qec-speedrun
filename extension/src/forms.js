@@ -45,11 +45,17 @@
   // Fixed order the engine walks enabled forms in.
   QEC.FORM_ORDER = ["/qec/p1.aspx", "/qec/p10.aspx", "/qec/p10a_learning_online_form.aspx"];
 
+  // Keys are lowercase for lookup; requests use the portal's own "/QEC/" casing,
+  // since browsers match cookie paths case-sensitively.
+  QEC.url = function (path) {
+    return "https://portals.au.edu.pk" + path.replace(/^\/qec\//, "/QEC/");
+  };
+
   QEC.RATINGS = [
-    { letter: "A", label: "A — Strongly Agree (best)" },
-    { letter: "B", label: "B — Agree" },
-    { letter: "C", label: "C — Disagree" },
-    { letter: "D", label: "D — Strongly Disagree (worst)" },
+    { letter: "A", name: "Strongly agree", label: "A: Strongly agree (best)" },
+    { letter: "B", name: "Agree", label: "B: Agree" },
+    { letter: "C", name: "Disagree", label: "C: Disagree" },
+    { letter: "D", name: "Strongly disagree", label: "D: Strongly disagree (worst)" },
   ];
 
   // Letter -> radio id suffix (q{n}_{suffix}). _0 is the empty "Select".

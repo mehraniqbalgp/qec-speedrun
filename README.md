@@ -1,114 +1,120 @@
-# QEC Auto-Filler (Air University)
+# QEC Speedrun
 
-A small Chrome/Edge extension that fills and submits your Air University **QEC
-evaluation proformas** (Student Course Evaluation, Teacher Evaluation, and
-Online Learning Feedback) in your own, already logged-in browser tab.
+Fill every Air University **QEC evaluation** in one go, on your phone or your laptop.
+Course evaluations, teacher evaluations and online learning feedback, all from one small panel.
 
-It runs entirely in your browser. Your registration number and password are
-never typed by the extension and never leave your computer. You sign in
-yourself, the extension just fills the forms.
+**Website and setup: https://mehraniqbalgp.github.io/qec-speedrun/**
+
+Open that link on the device you want to use. It detects your phone or laptop and shows the right steps.
 
 ---
 
 ## What it does
 
-- Fills every pending proforma across the three form types.
-- Picks a rating (A to D) that you choose.
-- Writes a **different, randomly chosen comment for each form**, and the comment
-  tone matches the rating (a "B" never gets an "A"-level glowing comment).
-- Lets you set a **different grade for a specific teacher** (for example Jalal
-  Shah = A, everyone else = B).
-- Has a **Scan** button that lists all your teachers, courses and subjects so you
-  can see what is pending and set per-teacher grades.
+- Fills all three QEC proformas: **Student Course Evaluation**, **Teacher Evaluation** and **Online Learning Feedback**.
+- You pick **one grade for everything** (A Strongly agree, B Agree, C Disagree, D Strongly disagree).
+- You can give **any single teacher, course or online subject a different grade**.
+- Writes the comment boxes for you. Comments **match the grade** (a B never gets an A comment) and **do not repeat** in a run.
+- **Test mode** (on by default) submits just one form and stops, so you can check it first.
+- **Dry run** goes through every form and sends nothing.
+- Never asks for your password. You sign in to the portal yourself.
 
-The QEC scale, as shown on the live form:
+## Set it up on your phone
 
-> **A: Strongly Agree** &nbsp; **B: Agree** &nbsp; **C: Disagree** &nbsp; **D: Strongly Disagree**
+You save QEC Speedrun as a bookmark once. After that it is one tap.
 
-So **A is the best** rating and **D is the worst**.
+### Android (Chrome)
 
----
+1. Open **https://mehraniqbalgp.github.io/qec-speedrun/** and tap **Copy code**.
+2. Bookmark that page: tap **⋮** at the top right, then the **star**.
+3. Tap **Edit** on the message that pops up. Change the name to **speedrun**, paste the code into the **URL** box, and go back to save.
+4. Sign in to the QEC portal. Type **speedrun** in the address bar and tap the result with the **star** (the bookmark, not a search).
 
-## Install (simple steps)
+### iPhone (Safari)
 
-You only need to do this once.
+1. Open **https://mehraniqbalgp.github.io/qec-speedrun/** and tap **Copy code**.
+2. Tap the **Share** button, then **Add Bookmark**, then **Save**.
+3. Open **Bookmarks**, tap **Edit**, then tap the new bookmark. Change the name to **speedrun** and replace the address with the code. Tap **Done**.
+4. Sign in to the QEC portal, open **Bookmarks** and tap **speedrun**.
 
-1. **Download this project.** On the GitHub page, click the green **Code**
-   button, then **Download ZIP**. Unzip it somewhere you can find again (for
-   example your Desktop).
-2. Open Google Chrome (or Microsoft Edge) and go to **chrome://extensions**
-   (type it in the address bar and press Enter).
-3. Turn on **Developer mode** (switch in the top-right corner).
-4. Click **Load unpacked**.
-5. Select the **`extension`** folder inside the project you unzipped.
-6. Done. A new icon appears near the address bar (click the puzzle-piece icon to
-   pin it so it is always visible).
+## Set it up on a laptop
 
----
+### Option 1: bookmark (Chrome, Edge, Brave, Firefox)
 
-## How to use it
+1. Show your bookmarks bar: **Ctrl + Shift + B** (on a Mac, **Cmd + Shift + B**).
+2. Open the website and **drag** the green **QEC Speedrun** button onto the bar.
+3. Sign in to the QEC portal and click the bookmark.
 
-1. Open the QEC portal and **sign in yourself**, then open **Student Proformas**
-   (any of the evaluation pages).
-2. Click the **QEC Auto-Filler** icon.
-3. (Optional) Click **Scan QEC forms** to list your teachers and pending counts.
-4. Tick the forms you want filled, choose a **default rating**, and set a
-   different grade for any teacher if you like.
-5. Choose whether to **submit automatically** (on) or just fill one form for you
-   to check first (off).
-6. Click **Start**. It walks through each pending form, filling and submitting,
-   until none are left.
+### Option 2: Chrome extension
 
-If something looks off, click **Stop** at any time and finish by hand.
+1. Download this project: [main.zip](https://github.com/mehraniqbalgp/qec-speedrun/archive/refs/heads/main.zip), then unzip it.
+2. Open **chrome://extensions** and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and choose the **extension** folder from the unzipped files.
+4. Sign in to the QEC portal, then click the QEC Speedrun icon in the toolbar (pin it from the puzzle piece icon).
 
----
+## Using it
 
-## Options explained
+1. Sign in to the QEC portal at `portals.au.edu.pk` and open **Student Proformas**.
+2. Tap your bookmark (or click the extension icon). The panel opens.
+3. **Step 1:** choose which forms to fill and your grade.
+4. **Step 2:** optional. Your teachers, courses and online subjects are listed. Give any of them a different grade.
+5. **Step 3:** leave **Test mode** on and start. Only one form is sent. Check it on the portal.
+6. Open the panel again, turn **Test mode** off and start again to send the rest.
 
-| Option | What it does |
-|---|---|
-| **Forms to fill** | Which of the three proforma types to run. |
-| **Default rating** | The A to D grade used for every question (A = best). |
-| **Scan QEC forms** | Lists your teachers/courses/subjects (read-only, submits nothing). |
-| **Per-teacher grade** | After scanning, pick a different grade for any teacher. |
-| **Submit automatically** | On: fills and submits each form. Off: fills one form so you can review, then press Start again. |
+## Questions
 
----
+**Nothing happens when I tap the bookmark.**
+Make sure you are on `portals.au.edu.pk` and signed in. On Android, type the bookmark name in the address bar and tap the bookmark itself, not a search result. If you pasted the code into the bookmark, check that the address starts with `javascript:`.
 
-## Important
+**Does it need my password?**
+No. You sign in yourself. QEC Speedrun only works inside that signed-in tab and your answers go only to the portal.
 
-- This **submits real evaluations** to the live QEC portal. Check your ratings
-  before pressing Start. Submitted forms cannot be undone from here.
-- Evaluations are anonymous to teachers but tied to your account on the
-  university's side, exactly as when you fill them by hand.
-- Confirm the scale direction on your own screen the first time (A should be the
-  leftmost "Strongly Agree").
+**Can I check before anything is sent?**
+Yes. Turn on **Dry run** in step 3. It goes through your forms without sending anything. **Test mode** sends only one form.
 
----
-
-## Phones
-
-Browser extensions do not run on Chrome/Safari on phones, so this extension is
-**desktop only** (Windows, macOS, Linux). A phone-friendly bookmarklet version
-is possible and can be added later.
+**Is this made by Air University?**
+No. It is an independent student project, not run by Air University or the QEC office. Your grades are yours to choose, so use it honestly.
 
 ---
 
 ## For developers
 
-Shared logic lives in `extension/src/forms.js` and `extension/src/comments.js`
-and has a self-check:
-
-```bash
-cd extension
-node test/logic.test.js
+```
+docs/                  the website (GitHub Pages / Cloudflare Pages serve this folder)
+  index.html           the single page site
+  site.css, tokens.css, base.css
+  agent-core.js        the panel the bookmarklet opens (source)
+  agent.js             built bundle the bookmarklet loads (do not edit)
+  qec-lib.js           built bundle for the site's live preview (do not edit)
+extension/             the Chrome extension (Manifest V3)
+  popup.html, popup.js the 3-step popup
+  src/forms.js         form map and helpers, shared with the bookmarklet
+  src/comments.js      comment pools and the no-repeat picker, shared too
+  src/content.js       fills and submits on the QEC pages
+  src/inject.js        silences the portal's alert/confirm boxes during a run
+  test/logic.test.js   self-checks
+build.js               rebuilds docs/agent.js and docs/qec-lib.js
 ```
 
-Files:
+After editing `extension/src/forms.js`, `extension/src/comments.js` or `docs/agent-core.js`:
 
-- `extension/manifest.json` — extension manifest (Manifest V3).
-- `extension/popup.html` / `popup.js` — the control panel.
-- `extension/src/content.js` — drives the QEC pages across ASP.NET reloads.
-- `extension/src/inject.js` — suppresses blocking "Saved" popups while running.
-- `extension/src/forms.js` — form specs and pure helpers.
-- `extension/src/comments.js` — comment pools and the non-repeating picker.
+```bash
+node build.js
+```
+
+Run the checks:
+
+```bash
+node extension/test/logic.test.js
+```
+
+### How the bookmarklet works
+
+The bookmark is a short `javascript:` link. On the portal it loads `agent.js` from wherever the website is hosted, and the panel then reads and submits the proformas with ordinary requests from your own signed-in tab (the same requests the portal's own dropdowns and Submit button make). The link is built by the page from its own address, so it keeps working on any host.
+
+### Hosting your own copy
+
+- **GitHub Pages:** Settings, Pages, deploy from branch `main`, folder `/docs`.
+- **Cloudflare Pages:** connect the repo, leave the build command empty, set the output directory to `docs`.
+
+Then share your own site link. Bookmarks people saved from it load the panel from your host.

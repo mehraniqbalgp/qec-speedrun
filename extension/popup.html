@@ -3,129 +3,108 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>QEC Auto-Filler</title>
+    <title>QEC Speedrun</title>
     <style>
       :root {
-        --bg: #ffffff;
-        --panel: #f7f8fa;
-        --fg: #16191d;
-        --muted: #6b7280;
-        --line: #e4e7ec;
-        --accent: #15559a;
-        --accent-fg: #ffffff;
-        --warn-bg: #fff8ec;
-        --warn-fg: #8a5a00;
-        --warn-line: #f0dcae;
+        --bg: oklch(97.6% 0.011 88); --panel: oklch(96.5% 0.02 160); --card: oklch(99.6% 0.004 88);
+        --fg: oklch(21% 0.025 170); --muted: oklch(49% 0.024 165); --line: oklch(86.5% 0.022 140);
+        --accent: oklch(50% 0.13 160); --accent-deep: oklch(42% 0.11 162); --accent-soft: oklch(90% 0.07 160); --on-accent: oklch(99% 0.006 160);
+        --warn-bg: oklch(96.5% 0.035 88); --warn-fg: oklch(40% 0.06 75); --warn-line: oklch(86% 0.06 85);
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #15181d;
-          --panel: #1d2127;
-          --fg: #eceef2;
-          --muted: #9aa1ad;
-          --line: #2c313a;
-          --accent: #4a90d9;
-          --accent-fg: #0b0d10;
-          --warn-bg: #2a2410;
-          --warn-fg: #e8c879;
-          --warn-line: #4a3f1c;
+          --bg: oklch(17% 0.012 170); --panel: oklch(21% 0.016 165); --card: oklch(20% 0.014 170);
+          --fg: oklch(95% 0.01 160); --muted: oklch(70% 0.02 160); --line: oklch(32% 0.02 165);
+          --accent: oklch(68% 0.13 160); --accent-deep: oklch(60% 0.12 162); --accent-soft: oklch(30% 0.05 160); --on-accent: oklch(17% 0.02 170);
+          --warn-bg: oklch(25% 0.03 85); --warn-fg: oklch(86% 0.08 85); --warn-line: oklch(36% 0.05 85);
         }
       }
       * { box-sizing: border-box; }
-      body {
-        width: 360px;
-        margin: 0;
-        padding: 18px;
-        font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-        background: var(--bg);
-        color: var(--fg);
-      }
-      header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
-      h1 { font-size: 15px; font-weight: 650; margin: 0; letter-spacing: -0.2px; }
-      .tag { font-size: 11px; color: var(--muted); }
-      section { margin-bottom: 16px; }
-      .label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; }
-      .check { display: flex; align-items: center; gap: 9px; padding: 7px 0; font-size: 13.5px; cursor: pointer; }
-      .check input { width: 15px; height: 15px; accent-color: var(--accent); }
-      select {
-        width: 100%; padding: 9px 10px; font: inherit;
-        color: var(--fg); background: var(--bg);
-        border: 1px solid var(--line); border-radius: 8px;
-      }
+      body { width: 380px; margin: 0; padding: 0; font: 14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background: var(--bg); color: var(--fg); }
+      header { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 12px; }
+      h1 { font-size: 16px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+      .steps { display: flex; gap: 6px; align-items: center; }
+      .dot { width: 22px; height: 4px; border-radius: 2px; background: var(--line); transition: background .2s; }
+      .dot.on { background: var(--accent); }
+      main { padding: 4px 18px 0; }
+      .step { display: none; }
+      .step.active { display: block; animation: fade .18s ease; }
+      @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+      .stepname { font-size: 18px; font-weight: 700; letter-spacing: -0.015em; margin-bottom: 10px; }
+      .check { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 12px; margin: 6px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--card); cursor: pointer; }
+      .check:has(input:checked) { border-color: var(--accent); background: var(--panel); }
+      .check input { width: 16px; height: 16px; accent-color: var(--accent); }
+      .lbl { font-size: 14px; font-weight: 600; margin: 16px 0 7px; }
+      select { width: 100%; padding: 9px 10px; font: inherit; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
       .hint { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
-      .teachers { border: 1px solid var(--line); border-radius: 8px; max-height: 190px; overflow-y: auto; }
-      .teachers:empty { display: none; }
-      .trow { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-bottom: 1px solid var(--line); }
-      .trow:last-child { border-bottom: none; }
-      .trow .name { flex: 1; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .trow select { width: auto; padding: 4px 6px; font-size: 12px; }
-      .counts { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 8px; }
-      .counts b { color: var(--fg); font-weight: 650; }
-      .btns { display: flex; gap: 8px; }
-      button {
-        flex: 1; padding: 10px 12px; font: inherit; font-weight: 600;
-        border-radius: 8px; cursor: pointer; border: 1px solid transparent;
-      }
-      .primary { background: var(--accent); color: var(--accent-fg); }
-      .ghost { background: var(--bg); color: var(--fg); border-color: var(--line); }
-      #scan { width: 100%; margin-bottom: 10px; }
-      #status {
-        margin-top: 14px; padding: 10px 11px; font-size: 12.5px;
-        background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--muted);
-      }
-      .warn {
-        margin-top: 12px; padding: 9px 11px; font-size: 11.5px; line-height: 1.5;
-        background: var(--warn-bg); color: var(--warn-fg); border: 1px solid var(--warn-line); border-radius: 8px;
-      }
-      footer { margin-top: 14px; text-align: center; }
-      a { color: var(--accent); font-size: 12px; text-decoration: none; }
-      a:hover { text-decoration: underline; }
+      .seg { display: flex; gap: 4px; background: var(--accent-soft); border-radius: 12px; padding: 4px; margin-bottom: 10px; }
+      .seg button { flex: 1; border: none; background: transparent; color: var(--muted); font: inherit; font-weight: 600; font-size: 12.5px; padding: 7px 4px; border-radius: 6px; cursor: pointer; }
+      .seg button.on { background: var(--card); color: var(--fg); box-shadow: 0 1px 2px oklch(30% 0.03 165 / 0.15); }
+      .list { border: 1px solid var(--line); border-radius: 10px; background: var(--card); max-height: 230px; overflow-y: auto; }
+      .list:empty::after { content: "Nothing scanned yet."; display: block; padding: 14px; font-size: 12px; color: var(--muted); }
+      .irow { display: flex; align-items: center; gap: 8px; padding: 8px 11px; border-bottom: 1px solid var(--line); }
+      .irow:last-child { border-bottom: none; }
+      .irow .nm { flex: 1; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .irow select { width: auto; padding: 4px 7px; font-size: 12px; }
+      .irow select.set { border-color: var(--accent); background: var(--accent-soft); }
+      .summary { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 13px; font-size: 13px; }
+      .summary div { display: flex; justify-content: space-between; padding: 4px 0; }
+      .summary b { font-weight: 650; }
+      footer { display: flex; gap: 8px; padding: 14px 18px 18px; margin-top: 10px; }
+      button.nav { flex: 1; min-height: 44px; padding: 10px; font: inherit; font-weight: 600; border-radius: 10px; cursor: pointer; border: 1px solid transparent; transition: transform 120ms ease-out; }
+      button.nav:active { transform: translateY(2px); }
+      .primary { background: linear-gradient(var(--accent), var(--accent-deep)); border-color: var(--accent-deep); color: var(--on-accent); box-shadow: 0 2px 0 var(--accent-deep); }
+      .ghost { background: var(--card); color: var(--fg); border: 1px solid var(--line); box-shadow: 0 2px 0 var(--line); }
+      button:focus-visible, select:focus-visible, a:focus-visible, .check:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+      @media (prefers-reduced-motion: reduce) { .step.active { animation: none; } button.nav { transition: none; } }
+      #status { margin: 0 18px; padding: 9px 11px; font-size: 12.5px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; color: var(--muted); }
+      .warn { margin: 12px 0 0; padding: 9px 11px; font-size: 12px; line-height: 1.5; background: var(--warn-bg); color: var(--warn-fg); border: 1px solid var(--warn-line); border-radius: 10px; }
+      .link { display: inline-block; margin-top: 10px; padding: 2px 0; border: 0; background: none; font: inherit; font-size: 12.5px; color: var(--accent-deep); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+      .gh { display: block; text-align: center; margin: -6px 0 14px; font-size: 12px; color: var(--muted); }
     </style>
   </head>
   <body>
     <header>
-      <h1>QEC Auto-Filler</h1>
-      <span class="tag">Air University</span>
+      <h1>QEC Speedrun</h1>
+      <div class="steps"><span class="dot on"></span><span class="dot"></span><span class="dot"></span></div>
     </header>
 
-    <section>
-      <div class="label">Forms to fill</div>
-      <label class="check"><input type="checkbox" id="f-course" /> Student Course Evaluation</label>
-      <label class="check"><input type="checkbox" id="f-teacher" /> Teacher Evaluation</label>
-      <label class="check"><input type="checkbox" id="f-online" /> Online Learning Feedback</label>
-    </section>
-
-    <section>
-      <div class="label">Default rating</div>
-      <select id="rating"></select>
-      <div class="hint">Applied to every form. Comments are chosen to match the rating.</div>
-    </section>
-
-    <section>
-      <div class="label">Teachers</div>
-      <button class="ghost" id="scan">Scan QEC forms</button>
-      <div class="counts" id="counts" hidden>
-        <span>Teachers <b id="c-teachers">0</b></span>
-        <span>Courses <b id="c-courses">0</b></span>
-        <span>Subjects <b id="c-subjects">0</b></span>
+    <main>
+      <!-- Step 1: choose -->
+      <div class="step active" id="step1">
+        <div class="stepname">What should it fill?</div>
+        <label class="check"><input type="checkbox" id="f-course" /> Student Course Evaluation</label>
+        <label class="check"><input type="checkbox" id="f-teacher" /> Teacher Evaluation</label>
+        <label class="check"><input type="checkbox" id="f-online" /> Online Learning Feedback</label>
+        <div class="lbl">Your grade</div>
+        <select id="rating"></select>
+        <div class="hint">Used for every item unless you set a different grade in step 2.</div>
+        <div class="lbl">Submitting</div>
+        <label class="check"><input type="checkbox" id="autosubmit" /> Submit each form automatically</label>
+        <label class="check"><input type="checkbox" id="testone" /> Test mode: submit 1 form, then stop</label>
       </div>
-      <div class="teachers" id="teachers"></div>
-      <div class="hint" id="scan-hint">Scan to list your teachers and set a different grade for any of them.</div>
-    </section>
 
-    <section>
-      <label class="check"><input type="checkbox" id="autosubmit" /> Submit each form automatically</label>
-      <div class="hint">Off: fills one form for you to review, then press Start again.</div>
-    </section>
+      <!-- Step 2: review items -->
+      <div class="step" id="step2">
+        <div class="stepname">Different grade for anyone?</div>
+        <div class="seg" id="seg"></div>
+        <div class="list" id="list"></div>
+        <div class="hint">Each item uses the default grade unless you pick one here.</div>
+        <button type="button" class="link" id="rescan">Rescan</button>
+      </div>
 
-    <div class="btns">
-      <button class="primary" id="start">Start</button>
-      <button class="ghost" id="stop">Stop</button>
-    </div>
+      <!-- Step 3: run -->
+      <div class="step" id="step3">
+        <div class="stepname">Ready when you are</div>
+        <div class="summary" id="summary"></div>
+        <div class="warn">This submits real evaluations to the live QEC portal. Review your grades before starting.</div>
+      </div>
+    </main>
 
     <div id="status">Idle.</div>
-    <div class="warn">This submits real evaluations to the live QEC portal. Review your ratings before starting.</div>
-    <footer><a id="repo" href="#" target="_blank" rel="noopener">View project on GitHub</a></footer>
+
+    <footer id="foot"></footer>
+    <a class="gh" id="gh" href="#">QEC Speedrun on GitHub</a>
 
     <script src="src/forms.js"></script>
     <script src="popup.js"></script>

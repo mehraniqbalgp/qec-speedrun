@@ -1,12 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "QEC Auto-Filler (Air University)",
-  "version": "1.0.0",
+  "name": "QEC Speedrun (Air University)",
+  "version": "1.1.0",
   "description": "Fills and submits Air University QEC proformas (course, teacher, online) in your own logged-in tab.",
   "permissions": ["storage", "tabs"],
   "host_permissions": ["https://portals.au.edu.pk/*"],
   "action": {
-    "default_title": "QEC Auto-Filler",
+    "default_title": "QEC Speedrun",
     "default_popup": "popup.html"
   },
   "content_scripts": [

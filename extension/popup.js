@@ -1,18 +1,26 @@
-// Popup UI: reads/writes config in chrome.storage, scans the forms, starts/stops.
-const REPO = "https://github.com/mehraniqbalgp/Air-University-QEC-Python-Script";
+// Popup: a 3-step wizard. Step 1 choose forms + default rating, step 2 scan and
+// grade individual teachers/courses/subjects, step 3 review and run.
+const REPO = "https://github.com/mehraniqbalgp/qec-speedrun";
 const DEFAULTS = {
   running: false,
   forms: { course: true, teacher: true, online: true },
   rating: "A",
-  teacherRatings: {}, // { "full teacher name": "A"|"B"|"C"|"D" }
-  scannedTeachers: [],
-  scanCounts: { teachers: 0, courses: 0, subjects: 0 },
+  itemRatings: {}, // { "item name": "A"|"B"|"C"|"D" } across all three forms
+  scanned: { teachers: [], courses: [], subjects: [] },
   autoSubmit: true,
+  testOne: true,
   status: "Idle.",
   submitted: 0,
   runId: 0,
 };
 const $ = (id) => document.getElementById(id);
+const TYPES = [
+  { key: "teachers", form: "teacher", label: "Teachers" },
+  { key: "courses", form: "course", label: "Courses" },
+  { key: "subjects", form: "online", label: "Online" },
+];
+
+let state = { step: 1, itemRatings: {}, scanned: { teachers: [], courses: [], subjects: [] }, activeType: "teachers", scannedOnce: false };
 
 QEC.RATINGS.forEach((r) => {
   const o = document.createElement("option");
@@ -20,29 +28,90 @@ QEC.RATINGS.forEach((r) => {
   o.textContent = r.label;
   $("rating").appendChild(o);
 });
-$("repo").href = REPO;
 
-let teacherRatings = {};
+chrome.storage.local.get(DEFAULTS, (cfg) => {
+  $("f-course").checked = cfg.forms.course;
+  $("f-teacher").checked = cfg.forms.teacher;
+  $("f-online").checked = cfg.forms.online;
+  $("rating").value = cfg.rating;
+  $("autosubmit").checked = cfg.autoSubmit;
+  $("testone").checked = cfg.testOne;
+  $("status").textContent = cfg.status || "Idle.";
+  state.itemRatings = cfg.itemRatings || {};
+  state.scanned = cfg.scanned || state.scanned;
+  state.scannedOnce = (state.scanned.teachers || []).length + (state.scanned.courses || []).length + (state.scanned.subjects || []).length > 0;
+  render();
+});
+chrome.storage.onChanged.addListener((ch) => {
+  if (ch.status) $("status").textContent = ch.status.newValue;
+});
 
-function renderTeachers(names, counts) {
-  const box = $("teachers");
-  box.innerHTML = "";
-  if (counts) {
-    $("c-teachers").textContent = counts.teachers;
-    $("c-courses").textContent = counts.courses;
-    $("c-subjects").textContent = counts.subjects;
-    $("counts").hidden = false;
+function selectedForms() {
+  return { course: $("f-course").checked, teacher: $("f-teacher").checked, online: $("f-online").checked };
+}
+function enabledTypes() {
+  const f = selectedForms();
+  return TYPES.filter((t) => f[t.form]);
+}
+
+// ---- rendering ----------------------------------------------------------
+function render() {
+  document.querySelectorAll(".dot").forEach((d, i) => d.classList.toggle("on", i < state.step));
+  ["step1", "step2", "step3"].forEach((s, i) => $(s).classList.toggle("active", i + 1 === state.step));
+  renderFooter();
+  if (state.step === 2) renderReview();
+  if (state.step === 3) renderSummary();
+}
+
+function renderFooter() {
+  const foot = $("foot");
+  foot.innerHTML = "";
+  const add = (label, cls, fn) => {
+    const b = document.createElement("button");
+    b.className = "nav " + cls;
+    b.textContent = label;
+    b.onclick = fn;
+    foot.appendChild(b);
+  };
+  if (state.step > 1) add("Back", "ghost", () => { state.step--; render(); });
+  if (state.step < 3) {
+    add("Next", "primary", () => {
+      if (state.step === 1 && !enabledTypes().length) { $("status").textContent = "Pick at least one form first."; return; }
+      state.step++;
+      render();
+    });
+  } else {
+    add("Start", "primary", start);
   }
-  if (!names || !names.length) return;
-  $("scan-hint").textContent = "Leave a teacher on Default to use the rating above.";
-  // De-duplicate names for the editor (duplicates share one setting).
-  [...new Set(names)].forEach((name) => {
+}
+
+function renderReview() {
+  const types = enabledTypes();
+  if (state.activeType && !types.find((t) => t.key === state.activeType)) state.activeType = types[0] && types[0].key;
+  const seg = $("seg");
+  seg.innerHTML = "";
+  types.forEach((t) => {
+    const b = document.createElement("button");
+    b.textContent = t.label + " (" + (state.scanned[t.key] || []).length + ")";
+    b.className = t.key === state.activeType ? "on" : "";
+    b.onclick = () => { state.activeType = t.key; renderReview(); };
+    seg.appendChild(b);
+  });
+  if (!state.scannedOnce) { doScan(); return; }
+  renderList();
+}
+
+function renderList() {
+  const box = $("list");
+  box.innerHTML = "";
+  const items = [...new Set(state.scanned[state.activeType] || [])];
+  items.forEach((name) => {
     const row = document.createElement("div");
-    row.className = "trow";
-    const label = document.createElement("span");
-    label.className = "name";
-    label.textContent = name;
-    label.title = name;
+    row.className = "irow";
+    const nm = document.createElement("span");
+    nm.className = "nm";
+    nm.textContent = name;
+    nm.title = name;
     const sel = document.createElement("select");
     const def = document.createElement("option");
     def.value = "";
@@ -54,90 +123,74 @@ function renderTeachers(names, counts) {
       o.textContent = r.letter;
       sel.appendChild(o);
     });
-    sel.value = teacherRatings[name] || "";
-    sel.addEventListener("change", () => {
-      if (sel.value) teacherRatings[name] = sel.value;
-      else delete teacherRatings[name];
-      chrome.storage.local.set({ teacherRatings });
-    });
-    row.appendChild(label);
+    sel.value = state.itemRatings[name] || "";
+    sel.className = sel.value ? "set" : "";
+    sel.onchange = () => {
+      if (sel.value) state.itemRatings[name] = sel.value;
+      else delete state.itemRatings[name];
+      sel.className = sel.value ? "set" : "";
+      chrome.storage.local.set({ itemRatings: state.itemRatings });
+    };
+    row.appendChild(nm);
     row.appendChild(sel);
     box.appendChild(row);
   });
 }
 
-function load(cfg) {
-  $("f-course").checked = cfg.forms.course;
-  $("f-teacher").checked = cfg.forms.teacher;
-  $("f-online").checked = cfg.forms.online;
-  $("rating").value = cfg.rating;
-  $("autosubmit").checked = cfg.autoSubmit;
-  $("status").textContent = cfg.status || "Idle.";
-  teacherRatings = cfg.teacherRatings || {};
-  if (cfg.scannedTeachers && cfg.scannedTeachers.length) {
-    renderTeachers(cfg.scannedTeachers, cfg.scanCounts);
-  }
+function renderSummary() {
+  const f = selectedForms();
+  const count = (k) => [...new Set(state.scanned[k] || [])].length;
+  const overrides = Object.keys(state.itemRatings).length;
+  const rows = [
+    ["Forms", [f.course && "Course", f.teacher && "Teacher", f.online && "Online"].filter(Boolean).join(", ") || "none"],
+    ["Default rating", $("rating").value],
+    ["Teachers / Courses / Online", count("teachers") + " / " + count("courses") + " / " + count("subjects")],
+    ["Custom grades", String(overrides)],
+    ["Auto-submit", $("autosubmit").checked ? "On" : "Off"],
+    ["Test mode", $("autosubmit").checked && $("testone").checked ? "On, 1 form only" : "Off"],
+  ];
+  $("summary").innerHTML = rows.map((r) => "<div><span>" + r[0] + "</span><b>" + r[1] + "</b></div>").join("");
 }
 
-chrome.storage.local.get(DEFAULTS, load);
-chrome.storage.onChanged.addListener((ch) => {
-  if (ch.status) $("status").textContent = ch.status.newValue;
-});
-
+// ---- scan + start -------------------------------------------------------
 async function portalTab() {
   const tabs = await chrome.tabs.query({ url: "https://portals.au.edu.pk/*" });
   return tabs[0] || null;
 }
 
-// Overrides string the engine understands ("name = X" per line).
-function overridesText() {
-  return Object.keys(teacherRatings)
-    .map((n) => n + " = " + teacherRatings[n])
-    .join("\n");
+function doScan() {
+  $("list").innerHTML = "";
+  $("status").textContent = "Scanning...";
+  portalTab().then((tab) => {
+    if (!tab) { $("status").textContent = "Open the QEC portal in a tab first, then Rescan."; return; }
+    chrome.tabs.sendMessage(tab.id, { cmd: "scan" }, (res) => {
+      if (chrome.runtime.lastError || !res || res.error) {
+        $("status").textContent = "Scan failed. Open a QEC page and press Rescan.";
+        return;
+      }
+      state.scanned = res;
+      state.scannedOnce = true;
+      chrome.storage.local.set({ scanned: res });
+      $("status").textContent = "Scan complete.";
+      renderReview();
+    });
+  });
 }
 
-$("scan").addEventListener("click", async () => {
-  const tab = await portalTab();
-  if (!tab) {
-    $("status").textContent = "Open the QEC portal in a tab first, then scan.";
-    return;
-  }
-  $("scan").textContent = "Scanning...";
-  $("scan").disabled = true;
-  chrome.tabs.sendMessage(tab.id, { cmd: "scan" }, (res) => {
-    $("scan").textContent = "Scan QEC forms";
-    $("scan").disabled = false;
-    if (chrome.runtime.lastError || !res) {
-      $("status").textContent = "Scan failed. Open a QEC page (e.g. Teacher Evaluation) and retry.";
-      return;
-    }
-    if (res.error) {
-      $("status").textContent = "Scan error: " + res.error;
-      return;
-    }
-    const counts = {
-      teachers: res.teachers.length,
-      courses: res.courses.length,
-      subjects: res.subjects.length,
-    };
-    chrome.storage.local.set({ scannedTeachers: res.teachers, scanCounts: counts });
-    renderTeachers(res.teachers, counts);
-    $("status").textContent = "Scan complete.";
-  });
-});
+function overridesText() {
+  return Object.keys(state.itemRatings).map((n) => n + " = " + state.itemRatings[n]).join("\n");
+}
 
-$("start").addEventListener("click", async () => {
-  const forms = { course: $("f-course").checked, teacher: $("f-teacher").checked, online: $("f-online").checked };
+async function start() {
+  const forms = selectedForms();
   const order = QEC.FORM_ORDER.filter((p) => forms[QEC.FORMS[p].key]);
-  if (!order.length) {
-    $("status").textContent = "Pick at least one form first.";
-    return;
-  }
+  if (!order.length) { $("status").textContent = "Pick at least one form first."; return; }
   await chrome.storage.local.set({
     forms,
     rating: $("rating").value,
     autoSubmit: $("autosubmit").checked,
-    teacherRatings,
+    testOne: $("testone").checked,
+    itemRatings: state.itemRatings,
     overridesText: overridesText(),
     running: true,
     used: {},
@@ -145,14 +198,12 @@ $("start").addEventListener("click", async () => {
     runId: Date.now(),
     status: "Starting...",
   });
-  const target = "https://portals.au.edu.pk" + order[0];
+  const target = QEC.url(order[0]);
   const tab = await portalTab();
   if (tab) await chrome.tabs.update(tab.id, { url: target, active: true });
   else await chrome.tabs.create({ url: target });
   window.close();
-});
+}
 
-$("stop").addEventListener("click", async () => {
-  await chrome.storage.local.set({ running: false, status: "Stopped." });
-  $("status").textContent = "Stopped.";
-});
+$("rescan").onclick = () => { state.scannedOnce = false; doScan(); };
+$("gh").onclick = (e) => { e.preventDefault(); chrome.tabs.create({ url: REPO }); };

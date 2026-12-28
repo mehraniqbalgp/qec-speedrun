@@ -58,12 +58,26 @@ ok(
   QEC.COMMENTS.strengths.A.every((c) => QEC.COMMENTS.strengths.D.indexOf(c) === -1)
 );
 
-// No em dashes anywhere in the comment text (user requirement).
-let dash = false;
-Object.values(QEC.COMMENTS).forEach((byTier) =>
-  Object.values(byTier).forEach((arr) => arr.forEach((c) => { if (c.indexOf("—") !== -1) dash = true; }))
-);
-ok("no em dashes in comments", dash === false);
+// Every comment fits the portal's 100-char boxes, appears once, and each pool
+// is big enough that a full run on one grade never repeats.
+const all = [];
+let tooLong = 0, tooSmall = [];
+Object.keys(QEC.COMMENTS).forEach((type) => Object.keys(QEC.COMMENTS[type]).forEach((tier) => {
+  const pool = QEC.COMMENTS[type][tier];
+  pool.forEach((c) => { all.push(c); if (c.length > 100) tooLong++; });
+  if (pool.length < (type === "overall" ? 10 : 18)) tooSmall.push(type + "." + tier);
+}));
+ok("all comments <= 100 chars", tooLong === 0);
+ok("no duplicate comments", new Set(all).size === all.length);
+ok("pools large enough (" + (tooSmall.join(", ") || "all") + ")", tooSmall.length === 0);
+
+// No em dashes in any shipped file (user requirement).
+const root = path.join(__dirname, "../..");
+["extension/src/forms.js", "extension/src/comments.js", "extension/popup.html", "extension/popup.js",
+ "docs/index.html", "docs/agent-core.js", "README.md"].forEach((f) => {
+  const p = path.join(root, f);
+  if (fs.existsSync(p)) ok("no em dashes in " + f, fs.readFileSync(p, "utf8").indexOf("\u2014") === -1);
+});
 
 console.log(failures ? "\n" + failures + " test(s) failed." : "\nAll tests passed.");
 process.exit(failures ? 1 : 0);

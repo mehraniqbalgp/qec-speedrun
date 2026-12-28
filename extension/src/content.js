@@ -9,6 +9,7 @@
     rating: "A",
     overridesText: "",
     autoSubmit: true,
+    testOne: true,
     used: {},
     status: "Idle.",
     submitted: 0,
@@ -62,6 +63,12 @@
     return count;
   }
 
+  function markDone(value) {
+    const skip = JSON.parse(sessionStorage.getItem("qecSkip") || "[]");
+    if (value && skip.indexOf(value) === -1) skip.push(value);
+    sessionStorage.setItem("qecSkip", JSON.stringify(skip));
+  }
+
   function realSelected(sel) {
     if (!sel || !sel.value || sel.value === "0") return false;
     const text = (sel.selectedOptions[0] && sel.selectedOptions[0].text) || "";
@@ -82,7 +89,7 @@
     const next = order[i + 1];
     if (next) {
       setStatus(cfg, "Finished " + form.label + ". Moving on...");
-      location.href = "https://portals.au.edu.pk" + next;
+      location.href = QEC.url(next);
     } else {
       chrome.storage.local.set({ running: false });
       localStorage.setItem("qecRunning", "0");
@@ -91,11 +98,9 @@
   }
 
   function fillAndSubmit(cfg) {
-    let tier = cfg.rating;
-    if (form.teacher) {
-      const teacher = sessionStorage.getItem("qecTeacher") || "";
-      tier = QEC.resolveRating(teacher, QEC.parseOverrides(cfg.overridesText), cfg.rating);
-    }
+    // Per-item override (teacher, course, or subject) wins over the default.
+    const item = sessionStorage.getItem("qecItem") || "";
+    const tier = QEC.resolveRating(item, QEC.parseOverrides(cfg.overridesText), cfg.rating);
     const suffix = QEC.letterSuffix(tier);
 
     for (let i = 1; i <= form.ratings; i++) {
@@ -126,9 +131,15 @@
     }
     const save = id(form.cph, "btnSave");
     if (save) {
+      markDone(id(form.cph, form.dropdowns[0]).value);
       cfg.submitted += 1;
       chrome.storage.local.set({ submitted: cfg.submitted });
       setStatus(cfg, "Submitting form #" + cfg.submitted + " (" + tier + ")...");
+      if (cfg.testOne) {
+        // Test mode: this is the only submit. The next page load sees running=false and stops.
+        chrome.storage.local.set({ running: false });
+        setStatus(cfg, "Test mode: submitted 1 form (" + tier + "). Check it on the portal, then untick Test mode and Start again.");
+      }
       save.click();
     }
   }
@@ -140,15 +151,18 @@
       return;
     }
 
-    if (!realSelected(sel)) {
-      const skip = JSON.parse(sessionStorage.getItem("qecSkip") || "[]");
-      const next = QEC.chooseNextOption(optionList(sel), skip);
+    // qecSkip holds option values already handled this run; an item still
+    // selected after its own submit counts as done, so nothing is sent twice.
+    const skip = JSON.parse(sessionStorage.getItem("qecSkip") || "[]");
+    if (!realSelected(sel) || skip.indexOf(sel.value) !== -1) {
+      const options = optionList(sel).filter(function (o) { return skip.indexOf(o.value) === -1; });
+      const next = QEC.chooseNextOption(options, []);
       if (!next) return advance(cfg);
       if (guard("select:" + sel.id) > 4) {
         chrome.storage.local.set({ running: false });
         return setStatus(cfg, "Stopped: a dropdown selection isn't sticking. Please finish this one by hand.");
       }
-      if (form.teacher) sessionStorage.setItem("qecTeacher", next.text.trim());
+      sessionStorage.setItem("qecItem", next.text.trim());
       sel.value = next.value;
       fire(sel, "change"); // triggers the ASP.NET postback + reload
       return;
@@ -157,17 +171,12 @@
     // A real item is selected; the rating questions should be present now.
     if (!id(form.cph, "q1_1")) {
       // Selected item has no form (rare). Skip it and reload a fresh page.
-      if (form.teacher) {
-        const skip = JSON.parse(sessionStorage.getItem("qecSkip") || "[]");
-        const t = sessionStorage.getItem("qecTeacher");
-        if (t && skip.indexOf(t) === -1) skip.push(t);
-        sessionStorage.setItem("qecSkip", JSON.stringify(skip));
-      }
+      markDone(sel.value);
       if (guard("noform:" + path) > 3) {
         chrome.storage.local.set({ running: false });
         return setStatus(cfg, "Stopped: the questions aren't loading for a selected item.");
       }
-      location.href = "https://portals.au.edu.pk" + path;
+      location.href = location.pathname;
       return;
     }
     fillAndSubmit(cfg);
@@ -180,7 +189,7 @@
     if (sessionStorage.getItem("qecRunId") !== String(cfg.runId)) {
       sessionStorage.removeItem("qecGuard");
       sessionStorage.removeItem("qecSkip");
-      sessionStorage.removeItem("qecTeacher");
+      sessionStorage.removeItem("qecItem");
       sessionStorage.setItem("qecRunId", String(cfg.runId));
     }
     if (!form) {

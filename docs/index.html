@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QEC Speedrun</title>
+  <meta name="description" content="Fill every Air University QEC evaluation in one go, on your phone or laptop. Free and open source.">
+  <meta property="og:title" content="QEC Speedrun">
+  <meta property="og:description" content="Every Air University QEC evaluation, filled in one go. Phone or laptop.">
+  <meta name="theme-color" content="#f8f6f0">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23107a52'/%3E%3Cpath d='M9 10l6 6-6 6M17 10l6 6-6 6' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <script>document.documentElement.className = "js" + (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)) ? " is-phone" : "");</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="container">
+      <a class="mark" href="#top" aria-label="QEC Speedrun home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M9 10l6 6-6 6M17 10l6 6-6 6"/></svg>
+        QEC Speedrun
+      </a>
+      <ul>
+        <li><a href="#setup">Set up</a></li>
+        <li class="hide-s"><a href="#faq">Questions</a></li>
+        <li><a href="https://github.com/mehraniqbalgp/qec-speedrun">GitHub</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div>
+          <h1 id="hero-title">Speedrun every QEC form.</h1>
+          <p class="lead">Every Air University evaluation, filled in one go. Phone or laptop.</p>
+          <div class="counter">
+            <div class="row">
+              <a class="btn btn--primary bm desk-only" data-bm href="#setup" draggable="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                QEC Speedrun
+              </a>
+              <button class="btn phone-primary" type="button" data-copy>Copy code</button>
+              <a class="btn phone-only" href="#setup">Phone steps</a>
+            </div>
+            <p class="hint desk-only">Drag the green button to your bookmarks bar. On a phone, copy the code instead.</p>
+            <p class="hint phone-only">Copy the code, then save it as a bookmark with the steps below.</p>
+          </div>
+        </div>
+
+        <figure class="stage plastic" aria-label="Preview: tap a grade to see the form fill">
+          <div class="screen" id="demo" data-grade="A">
+            <div class="screen-title"><b>Teacher evaluation</b><span>Sample</span></div>
+            <ul class="qs" aria-hidden="true">
+              <li class="head"><span>Question</span><span class="dots"><b>A</b><b>B</b><b>C</b><b>D</b></span></li>
+              <li><span>Comes to class prepared</span><span class="dots"><i></i><i></i><i></i><i></i></span></li>
+              <li><span>Explains topics clearly</span><span class="dots"><i></i><i></i><i></i><i></i></span></li>
+              <li><span>Welcomes questions</span><span class="dots"><i></i><i></i><i></i><i></i></span></li>
+              <li><span>Marks work fairly</span><span class="dots"><i></i><i></i><i></i><i></i></span></li>
+            </ul>
+            <div class="answer">
+              <small>What worked best?</small>
+              <p id="demo-text" aria-live="polite">Explains the why behind every concept, not just the how.</p>
+            </div>
+          </div>
+          <div class="keys" role="group" aria-label="Pick a grade">
+            <button class="key" type="button" data-grade="A" aria-pressed="true"><b>A</b>Strongly agree</button>
+            <button class="key" type="button" data-grade="B" aria-pressed="false"><b>B</b>Agree</button>
+            <button class="key" type="button" data-grade="C" aria-pressed="false"><b>C</b>Disagree</button>
+            <button class="key" type="button" data-grade="D" aria-pressed="false"><b>D</b>Strongly disagree</button>
+          </div>
+          <figcaption class="stage-cap">Tap a grade. The answers and the comment change to match.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="setup" aria-labelledby="setup-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="setup-title">Set it up once</h2>
+          <p class="lead">Pick your device. After this, it is one tap every semester.</p>
+        </div>
+
+        <div class="seg" role="tablist" aria-label="Device">
+          <button role="tab" id="t-android" aria-controls="p-android" aria-selected="true">Android</button>
+          <button role="tab" id="t-iphone" aria-controls="p-iphone" aria-selected="false" tabindex="-1">iPhone</button>
+          <button role="tab" id="t-laptop" aria-controls="p-laptop" aria-selected="false" tabindex="-1">Laptop</button>
+        </div>
+
+        <div class="seg-panels">
+          <div class="panel" role="tabpanel" id="p-android" aria-labelledby="t-android">
+            <div>
+              <h3>Chrome on Android</h3>
+              <ol class="how">
+                <li><span>Tap <b>Copy code</b>.</span></li>
+                <li><span>Bookmark this page: tap <kbd>&#8942;</kbd> at the top right, then the star.</span></li>
+                <li><span>Tap <b>Edit</b> on the message that pops up. Name it <b>speedrun</b>, paste the code into the URL box, and go back to save.</span></li>
+                <li><span>On the QEC portal, type <b>speedrun</b> in the address bar and tap the result with the star.</span></li>
+              </ol>
+            </div>
+            <div class="tray plastic">
+              <div class="label">
+                <div class="label-top"><span>Your bookmark code</span><span>speedrun</span></div>
+                <code data-code>Turn on JavaScript to get the code.</code>
+                <button class="btn btn--primary" type="button" data-copy>Copy code</button>
+              </div>
+              <div class="bm-wrap"><a class="btn" href="https://portals.au.edu.pk/QEC/student-perfomas.aspx">Open the QEC portal</a></div>
+            </div>
+          </div>
+
+          <div class="panel" role="tabpanel" id="p-iphone" aria-labelledby="t-iphone">
+            <div>
+              <h3>Safari on iPhone</h3>
+              <ol class="how">
+                <li><span>Tap <b>Copy code</b>.</span></li>
+                <li><span>Tap the Share button, then <b>Add Bookmark</b>, then <b>Save</b>.</span></li>
+                <li><span>Open Bookmarks, tap <b>Edit</b>, then tap the new bookmark. Name it <b>speedrun</b> and replace the address with the code.</span></li>
+                <li><span>On the QEC portal, open Bookmarks and tap <b>speedrun</b>.</span></li>
+              </ol>
+            </div>
+            <div class="tray plastic">
+              <div class="label">
+                <div class="label-top"><span>Your bookmark code</span><span>speedrun</span></div>
+                <code data-code>Turn on JavaScript to get the code.</code>
+                <button class="btn btn--primary" type="button" data-copy>Copy code</button>
+              </div>
+              <div class="bm-wrap"><a class="btn" href="https://portals.au.edu.pk/QEC/student-perfomas.aspx">Open the QEC portal</a></div>
+            </div>
+          </div>
+
+          <div class="panel" role="tabpanel" id="p-laptop" aria-labelledby="t-laptop">
+            <div>
+              <h3>Chrome, Edge, Brave or Firefox</h3>
+              <ol class="how">
+                <li><span>Show the bookmarks bar: <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>B</kbd>, or <kbd>&#8984;</kbd> <kbd>Shift</kbd> <kbd>B</kbd> on a Mac.</span></li>
+                <li><span>Drag the green <b>QEC Speedrun</b> button onto the bar.</span></li>
+                <li><span>Sign in to the QEC portal and click the bookmark.</span></li>
+              </ol>
+              <details class="ext">
+                <summary>Prefer a Chrome extension?</summary>
+                <ol>
+                  <li><a class="text" href="https://github.com/mehraniqbalgp/qec-speedrun/archive/refs/heads/main.zip">Download the ZIP</a> and unzip it.</li>
+                  <li>Open <b>chrome://extensions</b> and turn on <b>Developer mode</b>.</li>
+                  <li>Click <b>Load unpacked</b> and pick the <b>extension</b> folder.</li>
+                  <li>Open the QEC portal and click the Speedrun icon.</li>
+                </ol>
+              </details>
+            </div>
+            <div class="tray plastic">
+              <div class="bm-wrap">
+                <a class="btn btn--primary bm" data-bm href="#setup" draggable="true">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                  QEC Speedrun
+                </a>
+                <p class="hint">Drag it, do not click it.</p>
+              </div>
+              <div class="bm-wrap"><a class="btn" href="https://portals.au.edu.pk/QEC/student-perfomas.aspx">Open the QEC portal</a></div>
+            </div>
+          </div>
+        </div>
+        <p class="hint" aria-live="polite" data-status></p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="panel-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="panel-title">Three taps in the panel</h2>
+          <p class="lead">Tap the bookmark on the portal and this panel slides in.</p>
+        </div>
+        <div class="moments">
+          <div>
+            <article class="moment" data-moment="0">
+              <h3>Pick your grade</h3>
+              <p>Choose which forms to fill and one grade for all of them.</p>
+              <div class="inline-screen plastic" data-screen-slot="0"></div>
+            </article>
+            <article class="moment" data-moment="1">
+              <h3>Make exceptions</h3>
+              <p>Every teacher, course and online subject is listed. Give any of them a different grade.</p>
+              <div class="inline-screen plastic" data-screen-slot="1"></div>
+            </article>
+            <article class="moment" data-moment="2">
+              <h3>Hit submit</h3>
+              <p>Test mode sends one form first. Check it on the portal, then send the rest.</p>
+              <div class="inline-screen plastic" data-screen-slot="2"></div>
+            </article>
+          </div>
+          <div class="pin plastic" aria-hidden="true">
+            <div class="screen on" data-screen="0">
+              <div class="pl-h"><b>QEC Speedrun</b><span class="bars"><i class="on"></i><i></i><i></i></span></div>
+              <div class="pl-q">What should it fill?</div>
+              <div class="opt on"><span class="box"></span><span>Course evaluation</span></div>
+              <div class="opt on"><span class="box"></span><span>Teacher evaluation</span></div>
+              <div class="opt on"><span class="box"></span><span>Online learning</span></div>
+              <div class="minikeys"><span class="on"><b>A</b>Strongly agree</span><span><b>B</b>Agree</span><span><b>C</b>Disagree</span><span><b>D</b>Strongly disagree</span></div>
+              <div class="pl-btn">Next</div>
+            </div>
+            <div class="screen" data-screen="1">
+              <div class="pl-h"><b>QEC Speedrun</b><span class="bars"><i class="on"></i><i class="on"></i><i></i></span></div>
+              <div class="pl-q">Different grade for anyone?</div>
+              <div class="miniseg"><span class="on">Teachers</span><span>Courses</span><span>Online</span></div>
+              <div class="rows">
+                <div><span>Teacher one</span><em>Default</em></div>
+                <div><span>Teacher two</span><em class="set">B, Agree</em></div>
+                <div><span>Teacher three</span><em>Default</em></div>
+                <div><span>Teacher four</span><em>Default</em></div>
+              </div>
+              <div class="pl-btn">Next</div>
+            </div>
+            <div class="screen" data-screen="2">
+              <div class="pl-h"><b>QEC Speedrun</b><span class="bars"><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+              <div class="pl-q">Speedrunning your forms</div>
+              <div class="pbar"><i></i></div>
+              <div class="rows">
+                <div><span>Course one</span><span class="ok">Submitted</span></div>
+                <div><span>Teacher one</span><span class="ok">Submitted</span></div>
+                <div><span>Teacher two</span><span class="ok">Submitted</span></div>
+              </div>
+              <div class="pl-btn">Stop</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band--ink" aria-labelledby="trust-title">
+      <div class="container">
+        <h2 class="statement" id="trust-title">No password, no server, no account.</h2>
+        <p>Speedrun runs inside the portal tab you already signed in to, and your answers go only to the portal. <a href="https://github.com/mehraniqbalgp/qec-speedrun">Read the code on GitHub.</a></p>
+      </div>
+    </section>
+
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="container faq">
+        <h2 id="faq-title">Questions</h2>
+        <div>
+          <details name="faq">
+            <summary>Is it free?</summary>
+            <p>Yes. Free and open source, with no sign up and no ads.</p>
+          </details>
+          <details name="faq">
+            <summary>Does it need my password?</summary>
+            <p>No. You sign in to the portal yourself. Speedrun only works inside that tab.</p>
+          </details>
+          <details name="faq">
+            <summary>What does Test mode do?</summary>
+            <p>It submits one form and stops, so you can check it on the portal first. Switch it off in step 3 of the panel to send the rest.</p>
+          </details>
+          <details name="faq">
+            <summary>Can one teacher get a different grade?</summary>
+            <p>Yes. Step 2 of the panel lists every teacher, course and online subject. Pick a grade for any of them and the rest use your default.</p>
+          </details>
+          <details name="faq">
+            <summary>Will my comments look copied?</summary>
+            <p>No. Each written answer is picked at random from a set that matches its grade, and none repeats in a normal run. A B grade never gets an A comment.</p>
+          </details>
+          <details name="faq">
+            <summary>I tapped it and nothing happened.</summary>
+            <p>Check that you are on portals.au.edu.pk and signed in. On Android, type the bookmark name in the address bar and tap the bookmark itself, not a search result.</p>
+          </details>
+          <details name="faq">
+            <summary>Is this made by Air University?</summary>
+            <p>No. It is an independent student project, not run by Air University or the QEC office.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="close" aria-labelledby="close-title">
+      <div class="container close-grid">
+        <div>
+          <h2 id="close-title">Your forms are waiting.</h2>
+          <div class="counter">
+            <div class="row">
+              <a class="btn btn--primary bm desk-only" data-bm href="#setup" draggable="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                QEC Speedrun
+              </a>
+              <button class="btn phone-primary" type="button" data-copy>Copy code</button>
+              <a class="btn" href="https://portals.au.edu.pk/QEC/student-perfomas.aspx">Open the QEC portal</a>
+            </div>
+          </div>
+        </div>
+        <div class="tray plastic" aria-hidden="true">
+          <div class="screen">
+            <div class="pl-h"><b>QEC Speedrun</b><span class="bars"><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+            <div class="pl-q">Done</div>
+            <div class="pbar full"><i></i></div>
+            <div class="rows"><div><span>All caught up</span><span class="ok">Submitted</span></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="container">
+      <a class="mark" href="#top">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M9 10l6 6-6 6M17 10l6 6-6 6"/></svg>
+        QEC Speedrun
+      </a>
+      <div>
+        <p>A free, open-source tool for Air University students. Not made by or affiliated with Air University. Code, issues and the Chrome extension live on <a class="text" href="https://github.com/mehraniqbalgp/qec-speedrun">GitHub</a>.</p>
+        <p>Your grades are yours to choose. Use it honestly.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="qec-lib.js"></script>
+  <script>
+  (function () {
+    // The bookmarklet points at whichever host serves this page (GitHub Pages, Cloudflare Pages, ...).
+    var base = location.href.split(/[?#]/)[0].replace(/[^/]*$/, "");
+    var code = "javascript:(function(){if(!/(^|\\.)portals\\.au\\.edu\\.pk$/.test(location.hostname)){alert('Open portals.au.edu.pk and sign in first, then tap speedrun again.');return}if(window.QECAgent){window.QECAgent.open();return}var s=document.createElement('script');s.src='" + base + "agent.js?v='+Date.now();s.onerror=function(){alert('QEC Speedrun could not load. Check your internet and try again.')};document.body.appendChild(s)})()";
+    var status = document.querySelector("[data-status]");
+
+    document.querySelectorAll("[data-code]").forEach(function (el) { el.textContent = code; });
+    document.querySelectorAll("[data-bm]").forEach(function (a) {
+      a.href = code;
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        say("Drag the button to your bookmarks bar instead of clicking it.");
+      });
+    });
+
+    function say(msg) { if (status) status.textContent = msg; }
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+      return new Promise(function (ok, fail) {
+        var t = document.createElement("textarea");
+        t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+        document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+        var done = false; try { done = document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(t); done ? ok() : fail();
+      });
+    }
+    document.querySelectorAll("[data-copy]").forEach(function (b) {
+      var label = b.textContent;
+      b.addEventListener("click", function () {
+        copyText(code).then(function () {
+          b.textContent = "Copied"; b.setAttribute("data-done", "true");
+          say("Copied. Now save it as a bookmark named speedrun (step 2).");
+          setTimeout(function () { b.textContent = label; b.removeAttribute("data-done"); }, 2400);
+        }, function () {
+          say("Copy did not work here. Press and hold the code above, select all, and copy it.");
+        });
+      });
+    });
+
+    // Device tabs: open the visitor's own device first; arrow keys move between tabs.
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.seg [role="tab"]'));
+    function select(tab, focus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+      });
+      if (focus) tab.focus();
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener("click", function () { select(t); });
+      t.addEventListener("keydown", function (e) {
+        var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (d) { e.preventDefault(); select(tabs[(i + d + tabs.length) % tabs.length], true); }
+      });
+    });
+    var ua = navigator.userAgent;
+    var iphone = /iPhone|iPad|iPod/i.test(ua) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+    select(document.getElementById(/Android/i.test(ua) ? "t-android" : iphone ? "t-iphone" : "t-laptop"));
+
+    // Hero demo: a grade key refills the sample answers and rewrites the comment from the real pools.
+    var demo = document.getElementById("demo"), text = document.getElementById("demo-text");
+    var used = {}, timer = null, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelectorAll(".key").forEach(function (k) {
+      k.addEventListener("click", function () {
+        var g = k.getAttribute("data-grade");
+        document.querySelectorAll(".key").forEach(function (o) { o.setAttribute("aria-pressed", String(o === k)); });
+        demo.setAttribute("data-grade", g);
+        var line = window.QEC ? QEC.pickComment("strengths", g, used) : text.textContent;
+        clearInterval(timer);
+        if (still) { text.textContent = line; return; }
+        var n = 0; text.textContent = "";
+        timer = setInterval(function () { n += 2; text.textContent = line.slice(0, n); if (n >= line.length) clearInterval(timer); }, 16);
+      });
+    });
+
+    // Pinned panel: the screen follows the moment in view; on small screens each moment shows its own copy.
+    var screens = document.querySelectorAll("[data-screen]");
+    document.querySelectorAll("[data-screen-slot]").forEach(function (slot) {
+      var s = screens[+slot.getAttribute("data-screen-slot")].cloneNode(true);
+      s.classList.add("on"); slot.appendChild(s);
+    });
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          var i = +e.target.getAttribute("data-moment");
+          screens.forEach(function (s, j) { s.classList.toggle("on", i === j); });
+        });
+      }, { rootMargin: "-45% 0px -45% 0px" });
+      document.querySelectorAll("[data-moment]").forEach(function (m) { io.observe(m); });
+      var hero = document.querySelector(".hero");
+      new IntersectionObserver(function (es) { hero.classList.toggle("paused", !es[0].isIntersecting); }).observe(hero);
+    }
+  })();
+  </script>
+</body>
+</html>
